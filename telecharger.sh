@@ -31,3 +31,9 @@ get "$HF/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors
 
 echo "[$(date +%H:%M:%S)] TERMINE"
 ls -la ComfyUI_windows_portable_nvidia.7z modeles/*/*.safetensors
+
+# Bruitages : Stable Audio 3 Small SFX et son encodeur de texte (generer_son.py).
+get "$HF/Comfy-Org/stable-audio-3/resolve/main/checkpoints/stable_audio_3_small_sfx.safetensors" \
+    "modeles/checkpoints/stable_audio_3_small_sfx.safetensors"
+get "$HF/Comfy-Org/stable-audio-3/resolve/main/text_encoders/t5gemma_b_b_ul2.safetensors" \
+    "modeles/text_encoders/t5gemma_b_b_ul2.safetensors"
