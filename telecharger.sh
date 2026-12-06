@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Télécharge ComfyUI portable et les modèles de génération 3D (Pixal3D) dans ce dossier.
+# Relançable : curl reprend un téléchargement interrompu (-C -) et saute un fichier complet.
+# Les modèles sont rangés sous modeles/ avec l'arborescence attendue par ComfyUI/models/.
+set -u
+cd "$(dirname "$0")"
+
+COMFY_VERSION="v0.47.0"
+HF="https://huggingface.co"
+
+get() {   # get <url> <fichier de destination>
+    mkdir -p "$(dirname "$2")"
+    echo "[$(date +%H:%M:%S)] $2"
+    curl -L --fail --retry 5 --retry-delay 5 -C - -sS -o "$2" "$1" || echo "ECHEC $2"
+}
+
+get "https://github.com/Comfy-Org/ComfyUI/releases/download/$COMFY_VERSION/ComfyUI_windows_portable_nvidia.7z" \
+    "ComfyUI_windows_portable_nvidia.7z"
+
+for f in diffusion_models/pixal3d_int8_convrot.safetensors \
+         diffusion_models/pixal3d_multiview_int8_convrot.safetensors \
+         clip_vision/dino_v3_L_naf_fp32.safetensors \
+         vae/trellis_2_shape_vae_bf16.safetensors \
+         vae/trellis_2_texture_vae_bf16.safetensors; do
+    get "$HF/Comfy-Org/Pixal3D/resolve/main/$f" "modeles/$f"
+done
+get "$HF/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors" \
+    "modeles/geometry_estimation/moge_2_vitl_normal_fp16.safetensors"
+get "$HF/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors" \
+    "modeles/background_removal/birefnet.safetensors"
+
+echo "[$(date +%H:%M:%S)] TERMINE"
+ls -la ComfyUI_windows_portable_nvidia.7z modeles/*/*.safetensors

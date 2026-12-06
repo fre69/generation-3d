@@ -1,0 +1,6 @@
+# Binaires et modeles : retelechargeables, hors depot
+ComfyUI_windows_portable/
+*.7z
+*.safetensors
+modeles/
+sorties/
