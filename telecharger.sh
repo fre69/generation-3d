@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Télécharge ComfyUI portable et les modèles de génération 3D (Pixal3D) dans ce dossier.
+# Télécharge ComfyUI portable et les modèles de génération 3D (TRELLIS.2, Pixal3D) dans ce dossier.
 # Relançable : curl reprend un téléchargement interrompu (-C -) et saute un fichier complet.
 # Les modèles sont rangés sous modeles/ avec l'arborescence attendue par ComfyUI/models/.
 set -u
@@ -24,6 +24,9 @@ for f in diffusion_models/pixal3d_int8_convrot.safetensors \
          vae/trellis_2_texture_vae_bf16.safetensors; do
     get "$HF/Comfy-Org/Pixal3D/resolve/main/$f" "modeles/$f"
 done
+# TRELLIS.2 (microsoft/TRELLIS.2-4B, MIT) : seul fichier propre ; le reste du flux est commun avec Pixal3D.
+get "$HF/Comfy-Org/TRELLIS.2/resolve/main/diffusion_models/trellis_2_int8_convrot.safetensors" \
+    "modeles/diffusion_models/trellis_2_int8_convrot.safetensors"
 get "$HF/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors" \
     "modeles/geometry_estimation/moge_2_vitl_normal_fp16.safetensors"
 get "$HF/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors" \

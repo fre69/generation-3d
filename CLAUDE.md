@@ -8,9 +8,14 @@ de départ viennent du générateur d'images voisin (`C:\PROJETS\generation-imag
 
 - **ComfyUI portable** (`ComfyUI_windows_portable/`, hors dépôt) : son propre Python et son propre
   PyTorch, indépendants de tout le reste du poste. Rien n'est installé dans le système.
-- **Pixal3D** (famille TRELLIS.2), pris en charge nativement par ComfyUI : aucun nœud tiers.
-  Modèles dans `ComfyUI/models/` (`diffusion_models`, `clip_vision`, `vae`, `geometry_estimation`,
-  `background_removal`).
+- **TRELLIS.2** (Microsoft, `trellis_2_int8_convrot.safetensors`, licence MIT) et **Pixal3D**
+  (Tencent ARC, licence MIT), tous deux pris en charge nativement par ComfyUI : aucun nœud tiers.
+  Ce sont deux modèles de diffusion interchangeables dans le **même** flux ComfyUI : encodeur
+  d'image (DINOv3), VAE TRELLIS.2, détourage (BiRefNet) et post-traitement sont communs ; Pixal3D
+  y ajoute MoGe (estimation du champ de vision). Modèles dans `ComfyUI/models/` (`diffusion_models`,
+  `clip_vision`, `vae`, `geometry_estimation`, `background_removal`). Les deux tiennent dans la
+  carte de 16 Go grâce à la version int8 (environ 12 Go au pic ; les 24 Go annoncés par Microsoft
+  valent pour le code d'origine en bf16).
 - **Stable Audio 3 Small SFX** pour les bruitages (`checkpoints`, `text_encoders`), lui aussi natif.
 - `telecharger.sh` refait toute l'installation (archive de ComfyUI et modèles) sur un poste vierge.
 
@@ -26,14 +31,35 @@ Le serveur n'écoute que sur `127.0.0.1`.
    ComfyUI n'a pas rendu la sienne (`POST /free` avec `{"unload_models": true, "free_memory": true}`,
    ou arrêt du serveur).
 2. `Lancer-serveur.bat`, attendre que `http://127.0.0.1:8188` réponde.
-3. `python generer_maillage.py <image> <sortie.glb> [--faces 100000] [--texture 2048] [--graine 42]`
+3. `python generer_maillage.py <image> <sortie.glb> [--modele trellis2|pixal3d] [--faces 80000] [--texture 2048] [--graine 42]`
    (n'importe quel Python : bibliothèque standard seulement). `--voir` affiche le graphe envoyé
-   sans le soumettre.
+   sans le soumettre. `--modele` vaut `pixal3d` par défaut. Une génération complète prend moins d'une minute ; relancer la même image
+   avec la même graine ne refait que le post-traitement (ComfyUI garde la diffusion en cache).
 4. Arrêter le serveur.
 
 L'image de départ : **un seul objet, centré, entier, sur fond blanc uni, vu de trois quarts,
 éclairage doux sans ombre**. Le fond est retiré automatiquement. Ce que le modèle ne voit pas
 (le dos) est inventé : une vue de trois quarts lui en montre le plus possible.
+
+## TRELLIS.2 ou Pixal3D
+
+Comparés le 08/12/2026 sur deux objets de Grisou (fusil de chasse, pal) avec la même image et la
+même graine (`comparaison/` : `mesurer.py` génère et mesure, `serveur.py` sert `index.html`, qui
+affiche les maillages côte à côte et en tire des captures) :
+
+- **TRELLIS.2 donne une géométrie nettement plus propre** : arêtes franches, pièces distinctes
+  (chien, pontet, sûreté du fusil), écorce et nœuds du pal en relief, galets détachés. Pixal3D
+  sort des formes « fondues », boursouflées, avec des coulures de texture (taches roses en cire).
+- **Pixal3D colle davantage aux couleurs de la photo** (veinage du bois plus contrasté) et garde la
+  pose de l'image ; TRELLIS.2 invente plus librement les détails et pose l'objet dans son propre
+  repère (le fusil sort retourné de 180°) : à redresser à l'import comme le reste.
+- Temps et mémoire vidéo équivalents.
+
+**`--faces` au-delà de 80 000 et `--texture 4096` n'apportent rien de visible** : la texture est
+cuite à partir des couleurs portées par les voxels (`BakeTextureFromVoxel`), dont la finesse est
+fixée par la résolution du modèle, pas par la taille de l'image ; la carte de normales reste à 2048
+quel que soit `--texture`. Ils ne font que grossir le fichier (un 200k/4096 pèse trois fois un
+80k/2048). La qualité se joue sur le modèle et sur l'image de départ.
 
 ## Bruitages
 
@@ -48,11 +74,12 @@ converti par son propre Python (PyAV). Décrire **un seul événement**, sa mati
 
 ## Comment marche `generer_maillage.py`
 
-ComfyUI livre son flux Pixal3D au format de son interface graphique ; son API en attend un
-autre. Le script convertit l'un en l'autre à partir de la description des nœuds que publie le
-serveur (`/object_info`), remplace les aiguillages par la branche choisie (sinon l'API exigerait
-aussi le modèle TRELLIS.2, non installé), ne garde que ce qui mène au fichier de sortie, puis
-soumet et attend. Une mise à jour de ComfyUI qui change le flux se voit avec `--voir`.
+ComfyUI livre son flux Pixal3D/TRELLIS.2 au format de son interface graphique ; son API en attend
+un autre. Le script convertit l'un en l'autre à partir de la description des nœuds que publie le
+serveur (`/object_info`), fixe le booléen « Switch to Trellis2 » du gabarit selon `--modele`,
+remplace les aiguillages par la branche choisie (sinon l'API validerait et chargerait les deux
+modèles), ne garde que ce qui mène au fichier de sortie, puis soumet et attend.
+Une mise à jour de ComfyUI qui change le flux se voit avec `--voir`.
 
 ## Limites
 

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Pixal3D contre TRELLIS.2</title>
+<style>
+  body { margin: 0; background: #16181c; color: #d8dade; font: 14px system-ui, sans-serif; }
+  h1 { font-size: 18px; margin: 12px 16px 4px; }
+  p.aide { margin: 0 16px 10px; color: #9aa0a8; }
+  .barre { margin: 0 16px 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .barre button { background: #2a2e35; color: #d8dade; border: 1px solid #3a3f47; border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+  .barre button.actif { background: #3d6fb6; border-color: #3d6fb6; }
+  table { border-collapse: collapse; margin: 0 16px 24px; }
+  th { font-weight: 600; padding: 6px; text-align: center; }
+  th.ligne { text-align: right; padding-right: 10px; white-space: nowrap; }
+  td { padding: 4px; vertical-align: top; }
+  .vue { width: 520px; height: 360px; background: #23262c; border-radius: 4px; display: block; }
+  .infos { font-size: 12px; color: #9aa0a8; padding: 3px 2px 0; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<h1>Pixal3D contre TRELLIS.2 — même image, même graine, mêmes réglages</h1>
+<p class="aide">Glisser pour tourner, molette pour zoomer : toutes les vues d'une ligne bougent ensemble.</p>
+<div class="barre" id="barre"></div>
+<table id="grille"></table>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const MODELES = ["pixal3d", "trellis2"];
+const OBJETS = ["fusil", "pal"];
+const REGLAGES = ["80k_2048", "200k_2048", "200k_4096"];
+const mesures = await fetch("mesures.json").then(r => r.ok ? r.json() : []).catch(() => []);
+const stats = await fetch("stats.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
+const params = new URLSearchParams(location.search);
+const reglages = params.get("reglages") ? params.get("reglages").split(",") : REGLAGES;
+const filaire = params.get("filaire") === "1";
+// Gros plans reproductibles : ?objets=fusil&dist=0.8&az=20&el=10&cx=0.4&w=760&h=420
+const objets = params.get("objets") ? params.get("objets").split(",") : OBJETS;
+const L = +(params.get("w") || 520), H = +(params.get("h") || 360);
+const dist = +(params.get("dist") || 2.6), az = +(params.get("az") || 0) * Math.PI / 180, el = +(params.get("el") || 6) * Math.PI / 180;
+const cible = new THREE.Vector3(+(params.get("cx") || 0), +(params.get("cy") || 0), 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const vues = [];
+
+const barre = document.getElementById("barre");
+for (const [nom, valeur] of [["Tous les réglages", ""], ...REGLAGES.map(r => [r, r])]) {
+  const b = document.createElement("button");
+  b.textContent = nom;
+  if ((params.get("reglages") || "") === valeur) b.className = "actif";
+  b.onclick = () => { const p = new URLSearchParams(location.search); valeur ? p.set("reglages", valeur) : p.delete("reglages"); location.search = p; };
+  barre.append(b);
+}
+const bf = document.createElement("button");
+bf.textContent = filaire ? "Textures" : "Géométrie seule";
+bf.onclick = () => { const p = new URLSearchParams(location.search); filaire ? p.delete("filaire") : p.set("filaire", "1"); location.search = p; };
+barre.append(bf);
+
+const grille = document.getElementById("grille");
+const entete = grille.insertRow();
+entete.insertCell().outerHTML = "<th></th>";
+for (const m of MODELES) entete.insertCell().outerHTML = `<th>${m === "pixal3d" ? "Pixal3D" : "TRELLIS.2"}</th>`;
+
+for (const objet of objets) for (const reglage of reglages) {
+  const ligne = grille.insertRow();
+  ligne.insertCell().outerHTML = `<th class="ligne">${objet}<br>${reglage}</th>`;
+  const camera = new THREE.PerspectiveCamera(30, L / H, 0.01, 100);
+  camera.position.set(cible.x + dist * Math.cos(el) * Math.sin(az), cible.y + dist * Math.sin(el), dist * Math.cos(el) * Math.cos(az));
+  camera.lookAt(cible);
+  const groupeVues = [];
+  for (const modele of MODELES) {
+    const cellule = ligne.insertCell();
+    const toile = document.createElement("canvas");
+    toile.className = "vue"; toile.width = L; toile.height = H; toile.style.width = L + "px"; toile.style.height = H + "px";
+    const infos = document.createElement("div"); infos.className = "infos";
+    cellule.append(toile, infos);
+    const fichier = `${objet}_${modele}_${reglage}.glb`;
+    const m = mesures.filter(x => x.objet === objet && x.modele === modele && x.reglage === reglage && x.ok).pop();
+    const s = stats[fichier];
+    infos.textContent = m ? `${m.secondes} s · pic ${(m.vram_pic_mio / 1024).toFixed(1)} Go · ${m.taille_mo} Mo` : "pas encore généré";
+    if (s) infos.textContent += ` · ${s.triangles.toLocaleString("fr")} triangles · textures ${s.textures}`;
+    const scene = new THREE.Scene();
+    scene.environment = env;
+    scene.background = new THREE.Color(0x23262c);
+    const soleil = new THREE.DirectionalLight(0xffffff, 1.5); soleil.position.set(2, 3, 2); scene.add(soleil);
+    const vue = { toile, scene, camera };
+    vues.push(vue); groupeVues.push(vue);
+    new GLTFLoader().load(fichier, gltf => {
+      const objet3d = gltf.scene;
+      const boite = new THREE.Box3().setFromObject(objet3d);
+      const taille = boite.getSize(new THREE.Vector3()).length();
+      objet3d.position.sub(boite.getCenter(new THREE.Vector3()));
+      objet3d.scale.setScalar(1.6 / taille);
+      const pivot = new THREE.Group(); pivot.add(objet3d);
+      // ?r_trellis2=180 : tourner les objets d'un modèle autour de la verticale (degrés).
+      pivot.rotation.y = +(params.get("r_" + modele) || 0) * Math.PI / 180;
+      if (filaire) objet3d.traverse(o => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ color: 0xb8bcc4, roughness: 0.55, metalness: 0 }); });
+      scene.add(pivot);
+      dessiner();
+    }, undefined, () => { infos.textContent = "fichier absent : " + fichier; });
+  }
+  // Une commande par vue, toutes sur la même caméra : la ligne tourne d'un bloc.
+  for (const v of groupeVues) { const c = new OrbitControls(camera, v.toile); c.target.copy(cible); c.update(); c.addEventListener("change", dessiner); }
+}
+
+function dessiner() {
+  for (const v of vues) {
+    renderer.setSize(L, H, false);
+    renderer.render(v.scene, v.camera);
+    const ctx = v.toile.getContext("2d");
+    ctx.drawImage(renderer.domElement, 0, 0);
+  }
+}
+window.dessiner = dessiner;
+// Assemble toutes les vues de la page (lignes x colonnes) en un PNG et l'envoie à serveur.py.
+window.capturer = async nom => {
+  const colonnes = MODELES.length, lignes = vues.length / colonnes, marge = 4;
+  const toile = document.createElement("canvas");
+  toile.width = colonnes * (L + marge) - marge; toile.height = lignes * (H + marge) - marge;
+  const ctx = toile.getContext("2d");
+  ctx.fillStyle = "#16181c"; ctx.fillRect(0, 0, toile.width, toile.height);
+  vues.forEach((v, i) => ctx.drawImage(v.toile, (i % colonnes) * (L + marge), Math.floor(i / colonnes) * (H + marge)));
+  const blob = await new Promise(r => toile.toBlob(r, "image/png"));
+  return (await fetch("/capture/" + nom, { method: "POST", body: blob })).status;
+};
+window.vues = vues;
+</script>
+</body>
+</html>

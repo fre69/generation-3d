@@ -4,3 +4,8 @@ ComfyUI_windows_portable/
 *.safetensors
 modeles/
 sorties/
+
+# Comparaison des modèles : maillages, mesures et captures se refont (comparaison/mesurer.py)
+comparaison/*.glb
+comparaison/*.json
+comparaison/captures/

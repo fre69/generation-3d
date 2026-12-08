@@ -1,7 +1,7 @@
 """
-Fabrique un maillage 3D texturé (GLB) à partir d'une image, avec Pixal3D dans ComfyUI.
+Fabrique un maillage 3D texturé (GLB) à partir d'une image, avec Pixal3D ou TRELLIS.2 dans ComfyUI.
 
-    python generer_maillage.py <image> <sortie.glb> [--faces 200000] [--texture 2048] [--graine 42]
+    python generer_maillage.py <image> <sortie.glb> [--modele trellis2] [--faces 200000] [--texture 2048] [--graine 42]
 
 Le serveur ComfyUI doit tourner (Lancer-serveur.bat) sur 127.0.0.1:8188. Ce script n'a besoin
 que de la bibliothèque standard de Python : il peut être lancé par n'importe quel Python.
@@ -119,7 +119,8 @@ def convertir(flux, infos):
 def resoudre_aiguillages(graphe):
     """
     Remplace chaque aiguillage (ComfySwitchNode) par la branche choisie. Sans cela, l'API
-    validerait aussi la branche inutilisée, donc exigerait le modèle TRELLIS.2, non installé.
+    validerait aussi la branche inutilisée, donc exigerait les deux modèles (Pixal3D et TRELLIS.2)
+    et les chargerait tous deux.
     """
     def booleen(valeur):
         if isinstance(valeur, list):                       # relié à un nœud « booléen »
@@ -173,11 +174,16 @@ def main():
     lecteur.add_argument("--faces", type=int, default=200000, help="nombre de triangles après simplification")
     lecteur.add_argument("--texture", type=int, default=2048, help="taille des textures, en pixels")
     lecteur.add_argument("--graine", type=int, default=42)
+    lecteur.add_argument("--modele", choices=("pixal3d", "trellis2"), default="pixal3d",
+                         help="modèle de diffusion : les deux partagent tout le reste du flux")
     lecteur.add_argument("--voir", action="store_true", help="afficher le graphe envoyé, sans le soumettre")
     options = lecteur.parse_args()
 
     infos = appel("/object_info")
     graphe = convertir(trouver_gabarit(), infos)
+    # Le gabarit aiguille trois entrées (modèle, conditionnement positif et négatif) sur un même
+    # booléen « Switch to Trellis2 » : le fixer avant de résoudre les aiguillages.
+    graphe[un_seul(graphe, "PrimitiveBoolean")]["inputs"]["value"] = options.modele == "trellis2"
     resoudre_aiguillages(graphe)
     sortie = un_seul({i: n for i, n in graphe.items() if n["class_type"] == "Save3DAdvanced"}, "Save3DAdvanced")
     graphe = elaguer(graphe, [sortie])
