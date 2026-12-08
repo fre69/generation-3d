@@ -65,6 +65,12 @@ fixée par la résolution du modèle, pas par la taille de l'image ; la carte de
 quel que soit `--texture`. Ils ne font que grossir le fichier (un 200k/4096 pèse trois fois un
 80k/2048). La qualité se joue sur le modèle et sur l'image de départ.
 
+Réglages internes du flux essayés sur TRELLIS.2 (`comparaison/variantes.py`) : doubler les pas de
+diffusion donne un autre tirage, pas un meilleur (détails parfois perdus, temps +50 %) ; remailler
+plus fin (`RemeshMesh` 1024 et 5 passes de lissage au lieu de 768 et 20) ne change presque rien.
+Le gabarit est laissé tel quel. La résolution de l'étape de raffinement (`Trellis2UpsampleStage`,
+1536) est déjà le maximum du modèle.
+
 ## Bruitages
 
 `python generer_son.py "<description en anglais>" <sortie.wav> [--duree 4] [--variantes 6] [--graine 1] [--stereo]`

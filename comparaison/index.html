@@ -33,7 +33,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-const MODELES = ["pixal3d", "trellis2"];
+const MODELES = new URLSearchParams(location.search).get("modeles")?.split(",") || ["pixal3d", "trellis2"];
 const OBJETS = ["fusil", "pal"];
 const REGLAGES = ["80k_2048", "200k_2048", "200k_4096"];
 const mesures = await fetch("mesures.json").then(r => r.ok ? r.json() : []).catch(() => []);
