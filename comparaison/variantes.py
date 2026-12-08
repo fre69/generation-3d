@@ -3,8 +3,11 @@ Essaie des réglages internes du flux que generer_maillage.py ne règle pas (pas
 remaillage), sur TRELLIS.2 en 80000 / 2048. Réutilise les fonctions du script ; résultats
 ajoutés à mesures.json sous le nom de réglage de la variante.
 
-    python variantes.py [variante ...]      (toutes si aucune)
+    python variantes.py [variante ...] [--objets fusil pal] [--graines 42 7 ...]
+
+Sans variante : toutes. Avec --graines, chaque maillage est nommé <objet>_trellis2_<variante>_g<graine>.glb.
 """
+import argparse
 import json
 import os
 import shutil
@@ -19,7 +22,9 @@ sys.path.insert(0, os.path.join(ICI, ".."))
 import generer_maillage as g  # noqa: E402
 
 IMAGES = {"fusil": r"C:\PROJETS\Grisou\Tools\models\fusil_chasse.png",
-          "pal": r"C:\PROJETS\Grisou\Tools\models\pal.png"}
+          "pal": r"C:\PROJETS\Grisou\Tools\models\pal.png",
+          # La même photo tournée de 38° : le fusil couvre plus de pixels du carré vu par le modèle.
+          "fusil_diag": os.path.join(ICI, "sources", "fusil_diag.png")}
 
 
 def pas_x2(graphe):
@@ -42,7 +47,16 @@ def poids_bf16(graphe):
     graphe[g.un_seul(graphe, "UNETLoader")]["inputs"]["unet_name"] = "trellis_2_bf16.safetensors"
 
 
-VARIANTES = {"pas_x2": pas_x2, "remesh_fin": remaillage_fin, "pas_x2_remesh_fin": les_deux, "bf16": poids_bf16}
+def aucune(graphe):
+    """Le flux tel quel (TRELLIS.2 int8) : sert de témoin quand on compare des graines."""
+
+
+def marge_1(graphe):
+    """Marge du recadrage à 1,0 : la valeur que l'infobulle de Trellis2Conditioning donne pour TRELLIS.2."""
+    graphe[g.un_seul(graphe, "ImageCropToMask")]["inputs"]["pad_factor"] = 1.0
+
+
+VARIANTES = {"int8": aucune, "marge1": marge_1, "pas_x2": pas_x2, "remesh_fin": remaillage_fin, "pas_x2_remesh_fin": les_deux, "bf16": poids_bf16}
 
 
 def memoire():
@@ -51,7 +65,7 @@ def memoire():
     return int(sortie.strip().splitlines()[0])
 
 
-def generer(objet, nom, retouche):
+def generer(objet, nom, retouche, graine=42):
     graphe = g.convertir(g.trouver_gabarit(), g.appel("/object_info"))
     graphe[g.un_seul(graphe, "PrimitiveBoolean")]["inputs"]["value"] = True
     g.resoudre_aiguillages(graphe)
@@ -64,7 +78,7 @@ def generer(objet, nom, retouche):
         if n["class_type"] == "PrimitiveInt":
             n["inputs"]["value"] = 2048
         if n["class_type"] == "KSampler":
-            n["inputs"]["seed"] = 42
+            n["inputs"]["seed"] = graine
     retouche(graphe)
     graphe[g.un_seul(graphe, "LoadImage")]["inputs"]["image"] = g.envoyer_image(IMAGES[objet])
 
@@ -103,6 +117,13 @@ def generer(objet, nom, retouche):
     json.dump(toutes, open(chemin, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
-for objet in IMAGES:
-    for nom in sys.argv[1:] or VARIANTES:
-        generer(objet, nom, VARIANTES[nom])
+lecteur = argparse.ArgumentParser()
+lecteur.add_argument("variantes", nargs="*", choices=list(VARIANTES) + [[]], default=[])
+lecteur.add_argument("--objets", nargs="+", choices=list(IMAGES), default=list(IMAGES))
+lecteur.add_argument("--graines", nargs="+", type=int)
+options = lecteur.parse_args()
+# Les graines en boucle intérieure : un modèle reste chargé pour toute sa série.
+for nom in options.variantes or VARIANTES:
+    for objet in options.objets:
+        for graine in options.graines or [42]:
+            generer(objet, "%s_g%d" % (nom, graine) if options.graines else nom, VARIANTES[nom], graine)

@@ -9,3 +9,5 @@ sorties/
 comparaison/*.glb
 comparaison/*.json
 comparaison/captures/
+
+comparaison/sources/

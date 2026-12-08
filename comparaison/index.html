@@ -46,6 +46,10 @@ const objets = params.get("objets") ? params.get("objets").split(",") : OBJETS;
 const L = +(params.get("w") || 520), H = +(params.get("h") || 360);
 const dist = +(params.get("dist") || 2.6), az = +(params.get("az") || 0) * Math.PI / 180, el = +(params.get("el") || 6) * Math.PI / 180;
 const cible = new THREE.Vector3(+(params.get("cx") || 0), +(params.get("cy") || 0), 0);
+// ?colonnes=int8,bf16&reglages=g42,g7 : colonnes = variantes, lignes = graines, d'un seul modèle
+// (le premier de ?modeles) ; fichier <objet>_<modèle>_<colonne>_<ligne>.glb.
+const colonnes = params.get("colonnes")?.split(",");
+const COLONNES = colonnes || MODELES;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1);
@@ -66,19 +70,25 @@ bf.textContent = filaire ? "Textures" : "Géométrie seule";
 bf.onclick = () => { const p = new URLSearchParams(location.search); filaire ? p.delete("filaire") : p.set("filaire", "1"); location.search = p; };
 barre.append(bf);
 
+if (params.get("source")) {
+  const img = document.createElement("img");
+  img.src = params.get("source"); img.style.cssText = "display:block;max-width:600px;margin:0 16px 10px;border-radius:4px";
+  barre.after(img);
+}
 const grille = document.getElementById("grille");
 const entete = grille.insertRow();
 entete.insertCell().outerHTML = "<th></th>";
-for (const m of MODELES) entete.insertCell().outerHTML = `<th>${m === "pixal3d" ? "Pixal3D" : "TRELLIS.2"}</th>`;
+for (const m of COLONNES) entete.insertCell().outerHTML = `<th>${colonnes ? m : m === "pixal3d" ? "Pixal3D" : "TRELLIS.2"}</th>`;
 
-for (const objet of objets) for (const reglage of reglages) {
+for (const objet of objets) for (const ligneNom of reglages) {
   const ligne = grille.insertRow();
-  ligne.insertCell().outerHTML = `<th class="ligne">${objet}<br>${reglage}</th>`;
+  ligne.insertCell().outerHTML = `<th class="ligne">${objet}<br>${ligneNom}</th>`;
   const camera = new THREE.PerspectiveCamera(30, L / H, 0.01, 100);
   camera.position.set(cible.x + dist * Math.cos(el) * Math.sin(az), cible.y + dist * Math.sin(el), dist * Math.cos(el) * Math.cos(az));
   camera.lookAt(cible);
   const groupeVues = [];
-  for (const modele of MODELES) {
+  for (const colonne of COLONNES) {
+    const [modele, reglage] = colonnes ? [MODELES[0], `${colonne}_${ligneNom}`] : [colonne, ligneNom];
     const cellule = ligne.insertCell();
     const toile = document.createElement("canvas");
     toile.className = "vue"; toile.width = L; toile.height = H; toile.style.width = L + "px"; toile.style.height = H + "px";
@@ -104,6 +114,7 @@ for (const objet of objets) for (const reglage of reglages) {
       const pivot = new THREE.Group(); pivot.add(objet3d);
       // ?r_trellis2=180 : tourner les objets d'un modèle autour de la verticale (degrés).
       pivot.rotation.y = +(params.get("r_" + modele) || 0) * Math.PI / 180;
+      if (params.get("redresser") === "1") redresser(pivot);
       if (filaire) objet3d.traverse(o => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ color: 0xb8bcc4, roughness: 0.55, metalness: 0 }); });
       scene.add(pivot);
       dessiner();
@@ -111,6 +122,25 @@ for (const objet of objets) for (const reglage of reglages) {
   }
   // Une commande par vue, toutes sur la même caméra : la ligne tourne d'un bloc.
   for (const v of groupeVues) { const c = new OrbitControls(camera, v.toile); c.target.copy(cible); c.update(); c.addEventListener("change", dessiner); }
+}
+
+// ?redresser=1 : axe long de l'objet le long de x, et sa moitié la plus haute (la crosse d'une
+// arme) à droite. TRELLIS.2 pose chaque tirage dans un sens différent.
+function redresser(pivot) {
+  const taille = new THREE.Box3().setFromObject(pivot).getSize(new THREE.Vector3());
+  if (taille.z > taille.x) pivot.rotation.y += Math.PI / 2;
+  pivot.updateMatrixWorld(true);
+  const bornes = { g: [Infinity, -Infinity], d: [Infinity, -Infinity] }, v = new THREE.Vector3();
+  pivot.traverse(o => {
+    if (!o.isMesh) return;
+    const pos = o.geometry.attributes.position, pas = Math.max(1, Math.floor(pos.count / 20000));
+    for (let i = 0; i < pos.count; i += pas) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      const b = v.x < 0 ? bornes.g : bornes.d;
+      b[0] = Math.min(b[0], v.y); b[1] = Math.max(b[1], v.y);
+    }
+  });
+  if (bornes.g[1] - bornes.g[0] > bornes.d[1] - bornes.d[0]) pivot.rotation.y += Math.PI;
 }
 
 function dessiner() {
@@ -123,13 +153,26 @@ function dessiner() {
 }
 window.dessiner = dessiner;
 // Assemble toutes les vues de la page (lignes x colonnes) en un PNG et l'envoie à serveur.py.
+// ?source=sources/fusil.png&recadre=0,430,1024,280 : l'image de départ (zone x,y,l,h) en bandeau au-dessus.
 window.capturer = async nom => {
-  const colonnes = MODELES.length, lignes = vues.length / colonnes, marge = 4;
+  const nb = COLONNES.length, lignes = vues.length / nb, marge = 4;
   const toile = document.createElement("canvas");
-  toile.width = colonnes * (L + marge) - marge; toile.height = lignes * (H + marge) - marge;
+  toile.width = nb * (L + marge) - marge;
+  let haut = 0, image = null, zone = null;
+  if (params.get("source")) {
+    image = new Image(); image.src = params.get("source"); await image.decode();
+    zone = (params.get("recadre") || `0,0,${image.width},${image.height}`).split(",").map(Number);
+    haut = Math.round(toile.width * zone[3] / zone[2]) + marge;
+  }
+  toile.height = haut + lignes * (H + marge) - marge;
   const ctx = toile.getContext("2d");
   ctx.fillStyle = "#16181c"; ctx.fillRect(0, 0, toile.width, toile.height);
-  vues.forEach((v, i) => ctx.drawImage(v.toile, (i % colonnes) * (L + marge), Math.floor(i / colonnes) * (H + marge)));
+  if (image) {
+    ctx.drawImage(image, ...zone, 0, 0, toile.width, haut - marge);
+    ctx.fillStyle = "#000a"; ctx.fillRect(0, 0, 150, 26);
+    ctx.fillStyle = "#fff"; ctx.font = "16px system-ui"; ctx.fillText("image source", 10, 19);
+  }
+  vues.forEach((v, i) => ctx.drawImage(v.toile, (i % nb) * (L + marge), haut + Math.floor(i / nb) * (H + marge)));
   const blob = await new Promise(r => toile.toBlob(r, "image/png"));
   return (await fetch("/capture/" + nom, { method: "POST", body: blob })).status;
 };

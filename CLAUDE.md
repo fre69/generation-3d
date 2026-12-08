@@ -76,6 +76,38 @@ La version non quantifiée de TRELLIS.2 (`trellis_2_bf16.safetensors`, même sou
 au pic) mais est un tiers plus lente, et donne un autre tirage plutôt qu'un objet plus fin (plus de
 pièces sur la bascule du fusil, avec des trous ; couleurs du bois un peu plus proches de la photo ;
 pontet moins net). Elle ne s'emploie que par `comparaison/variantes.py bf16`.
+Sur six graines du fusil (`variantes.py int8 bf16 --objets fusil --graines ...`), aucune des deux
+versions ne l'emporte : la graine pèse bien plus que la précision, et le bf16 a même plus de taches
+de texture (aplats noirs sur la bascule).
+
+## Ce qui limite vraiment le détail : le cadrage de l'image
+
+Le modèle ne voit l'image qu'à travers DINOv3, ramenée à un carré de 1024 pixels et découpée en
+carreaux de 16 × 16 (`_dinov3_encode`, `comfy_extras/nodes_trellis2.py`). C'est fixé par
+l'entraînement : une autre taille donnerait au modèle des descripteurs qu'il n'a jamais vus. Un
+objet long et fin posé à l'horizontale (fusil, outil) n'occupe qu'une bande de ce carré, soit une
+dizaine de carreaux de haut : une gravure, une détente ou une vis y tient dans un ou deux carreaux,
+et le modèle les invente. Leviers à essayer, du côté de l'image de départ :
+
+- **Objet long en diagonale** dans l'image (`comparaison/sources/fusil_diag.png`, la photo tournée de
+  38°) : sur trois graines, pièces plus fidèles à la photo (platine latérale, deux détentes) deux
+  fois sur trois, mais l'objet peut sortir penché : à redresser à l'import.
+- Une image par sous-ensemble (bascule seule, crosse seule) n'a de sens que pour un objet qu'on
+  assemblerait ensuite : pas essayé.
+- La marge du recadrage à 1,0 (valeur de l'infobulle de `Trellis2Conditioning`, le gabarit garde
+  1,1) n'a rien amélioré et a donné un gros artefact sur une graine sur trois : laissée à 1,1.
+
+## Autres modèles d'image vers maillage
+
+- **Hunyuan3D 2.0 / 2.1** (Tencent, flux natifs dans ComfyUI) : sa licence *Tencent Hunyuan
+  Community* **exclut l'Union européenne** : inutilisable ici. Hunyuan3D 3.x et Rodin ne sont que
+  des API payantes (gabarits `api_*`).
+- **TripoSG** (VAST-AI, MIT) : forme seule, sans texture, et pas de prise en charge native dans
+  ComfyUI (nœud tiers).
+- **Stable Point Aware 3D** (Stability AI, licence communautaire) : plus ancien, en dessous de
+  TRELLIS.2.
+- **Pixal3D multivue** (`3d_pixal3d_multi_views`, modèle déjà installé) : plusieurs vues du même objet
+  en entrée ; demande des vues cohérentes entre elles, que le générateur d'images ne garantit pas.
 
 ## Bruitages
 
