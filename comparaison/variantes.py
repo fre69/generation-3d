@@ -3,7 +3,7 @@ Essaie des réglages internes du flux que generer_maillage.py ne règle pas (pas
 remaillage), sur TRELLIS.2 en 80000 / 2048. Réutilise les fonctions du script ; résultats
 ajoutés à mesures.json sous le nom de réglage de la variante.
 
-    python variantes.py
+    python variantes.py [variante ...]      (toutes si aucune)
 """
 import json
 import os
@@ -38,7 +38,11 @@ def les_deux(graphe):
     remaillage_fin(graphe)
 
 
-VARIANTES = {"pas_x2": pas_x2, "remesh_fin": remaillage_fin, "pas_x2_remesh_fin": les_deux}
+def poids_bf16(graphe):
+    graphe[g.un_seul(graphe, "UNETLoader")]["inputs"]["unet_name"] = "trellis_2_bf16.safetensors"
+
+
+VARIANTES = {"pas_x2": pas_x2, "remesh_fin": remaillage_fin, "pas_x2_remesh_fin": les_deux, "bf16": poids_bf16}
 
 
 def memoire():
@@ -100,5 +104,5 @@ def generer(objet, nom, retouche):
 
 
 for objet in IMAGES:
-    for nom, retouche in VARIANTES.items():
-        generer(objet, nom, retouche)
+    for nom in sys.argv[1:] or VARIANTES:
+        generer(objet, nom, VARIANTES[nom])

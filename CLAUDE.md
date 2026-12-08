@@ -71,6 +71,12 @@ plus fin (`RemeshMesh` 1024 et 5 passes de lissage au lieu de 768 et 20) ne chan
 Le gabarit est laissé tel quel. La résolution de l'étape de raffinement (`Trellis2UpsampleStage`,
 1536) est déjà le maximum du modèle.
 
+La version non quantifiée de TRELLIS.2 (`trellis_2_bf16.safetensors`, même source, 10,3 Go, hors
+`telecharger.sh`) a aussi été essayée à la place de l'int8 : elle tient sur la carte (environ 14 Go
+au pic) mais est un tiers plus lente, et donne un autre tirage plutôt qu'un objet plus fin (plus de
+pièces sur la bascule du fusil, avec des trous ; couleurs du bois un peu plus proches de la photo ;
+pontet moins net). Elle ne s'emploie que par `comparaison/variantes.py bf16`.
+
 ## Bruitages
 
 `python generer_son.py "<description en anglais>" <sortie.wav> [--duree 4] [--variantes 6] [--graine 1] [--stereo]`
