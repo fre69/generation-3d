@@ -32,6 +32,9 @@ get "$HF/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16
 get "$HF/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors" \
     "modeles/background_removal/birefnet.safetensors"
 
+# Noeud maison (conditionnement TRELLIS.2 rectangulaire, essai) : se copie dans l'installation.
+[ -d ComfyUI_windows_portable/ComfyUI/custom_nodes ] && cp noeuds/*.py ComfyUI_windows_portable/ComfyUI/custom_nodes/
+
 echo "[$(date +%H:%M:%S)] TERMINE"
 ls -la ComfyUI_windows_portable_nvidia.7z modeles/*/*.safetensors
 

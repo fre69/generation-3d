@@ -10,6 +10,10 @@ class Gestionnaire(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ICI, **kwargs)
 
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")        # la page change souvent pendant les essais
+        super().end_headers()
+
     def do_POST(self):
         nom = re.sub(r"[^A-Za-z0-9_.-]", "", self.path.rsplit("/", 1)[-1])
         if not self.path.startswith("/capture/") or not nom.endswith(".png"):

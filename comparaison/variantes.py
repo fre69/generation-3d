@@ -56,7 +56,16 @@ def marge_1(graphe):
     graphe[g.un_seul(graphe, "ImageCropToMask")]["inputs"]["pad_factor"] = 1.0
 
 
-VARIANTES = {"int8": aucune, "marge1": marge_1, "pas_x2": pas_x2, "remesh_fin": remaillage_fin, "pas_x2_remesh_fin": les_deux, "bf16": poids_bf16}
+def bande(largeur, hauteur):
+    """Recadrage rectangulaire et conditionnement par noeuds/trellis2_rectangle.py (à copier dans custom_nodes)."""
+    def retouche(graphe):
+        recadrage = graphe[g.un_seul(graphe, "ImageCropToMask")]["inputs"]
+        recadrage["width"], recadrage["height"] = largeur, hauteur
+        graphe[g.un_seul(graphe, "Trellis2Conditioning")]["class_type"] = "Trellis2ConditioningRect"
+    return retouche
+
+
+VARIANTES = {"int8": aucune, "carre_noeud": bande(1024, 1024), "bande2": bande(1456, 728), "bande4": bande(2048, 512), "marge1": marge_1, "pas_x2": pas_x2, "remesh_fin": remaillage_fin, "pas_x2_remesh_fin": les_deux, "bf16": poids_bf16}
 
 
 def memoire():

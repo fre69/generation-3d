@@ -107,6 +107,8 @@ for (const objet of objets) for (const ligneNom of reglages) {
     vues.push(vue); groupeVues.push(vue);
     new GLTFLoader().load(fichier, gltf => {
       const objet3d = gltf.scene;
+      // Un maillage sans normales (« white mesh » de Hunyuan3D, écrit par trimesh) s'afficherait en aplat.
+      objet3d.traverse(o => { if (o.isMesh && !o.geometry.attributes.normal) o.geometry.computeVertexNormals(); });
       const boite = new THREE.Box3().setFromObject(objet3d);
       const taille = boite.getSize(new THREE.Vector3()).length();
       objet3d.position.sub(boite.getCenter(new THREE.Vector3()));

@@ -96,8 +96,24 @@ et le modèle les invente. Leviers à essayer, du côté de l'image de départ :
   assemblerait ensuite : pas essayé.
 - La marge du recadrage à 1,0 (valeur de l'infobulle de `Trellis2Conditioning`, le gabarit garde
   1,1) n'a rien amélioré et a donné un gros artefact sur une graine sur trois : laissée à 1,1.
+- **Image rectangulaire** (`noeuds/trellis2_rectangle.py`, nœud maison copié dans `custom_nodes` :
+  DINOv3 encode le recadrage en bande au lieu du carré, même nombre de carreaux) : **échec**. Le
+  modèle croit toujours voir un carré et comprime l'objet en largeur dans le rapport de la bande :
+  fusil trapu en 2:1, écrasé avec quatre canons en 4:1. Ce nœud passé en carré redonne exactement
+  le résultat natif (contrôle). Variantes `bande2`, `bande4`, `carre_noeud` de `variantes.py`.
 
 ## Autres modèles d'image vers maillage
+
+Un « white mesh » de la démo en ligne de Hunyuan3D (40 000 triangles sans texture ni normales,
+écrit par trimesh), comparé au fusil TRELLIS.2 : silhouette plus fidèle à la photo (crosse, pontet
+à deux détentes), mais surfaces molles et bosselées ; TRELLIS.2 a des pièces plus nettes, en partie
+inventées. Et sa licence l'exclut de toute façon en Europe.
+
+**Du texte au maillage** : TRELLIS.2 et Pixal3D ne prennent qu'une image. TRELLIS première version
+avait des modèles texte (`microsoft/TRELLIS-text-*`, MIT), plus anciens et moins bons ; le « texte
+vers 3D » de Hunyuan3D, Tripo, Meshy ou Rodin passe en interne par une image (et ce ne sont, dans
+ComfyUI, que des API payantes). La chaîne texte → image (générateur voisin) → TRELLIS.2 fait la même
+chose, en local, en laissant choisir la meilleure image avant de la mettre en volume.
 
 - **Hunyuan3D 2.0 / 2.1** (Tencent, flux natifs dans ComfyUI) : sa licence *Tencent Hunyuan
   Community* **exclut l'Union européenne** : inutilisable ici. Hunyuan3D 3.x et Rodin ne sont que
