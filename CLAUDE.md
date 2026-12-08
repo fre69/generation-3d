@@ -33,8 +33,9 @@ Le serveur n'écoute que sur `127.0.0.1`.
 2. `Lancer-serveur.bat`, attendre que `http://127.0.0.1:8188` réponde.
 3. `python generer_maillage.py <image> <sortie.glb> [--modele trellis2|pixal3d] [--faces 80000] [--texture 2048] [--graine 42]`
    (n'importe quel Python : bibliothèque standard seulement). `--voir` affiche le graphe envoyé
-   sans le soumettre. `--modele` vaut `pixal3d` par défaut. Une génération complète prend moins d'une minute ; relancer la même image
-   avec la même graine ne refait que le post-traitement (ComfyUI garde la diffusion en cache).
+   sans le soumettre. `--modele` vaut `trellis2` par défaut (voir plus bas). Une génération
+   complète prend moins d'une minute ; relancer la même image avec la même graine ne refait
+   que le post-traitement (ComfyUI garde la diffusion en cache).
 4. Arrêter le serveur.
 
 L'image de départ : **un seul objet, centré, entier, sur fond blanc uni, vu de trois quarts,
@@ -54,6 +55,9 @@ affiche les maillages côte à côte et en tire des captures) :
   pose de l'image ; TRELLIS.2 invente plus librement les détails et pose l'objet dans son propre
   repère (le fusil sort retourné de 180°) : à redresser à l'import comme le reste.
 - Temps et mémoire vidéo équivalents.
+
+D'où **TRELLIS.2 par défaut** ; `--modele pixal3d` reste là pour un objet dont la couleur prime
+sur la forme.
 
 **`--faces` au-delà de 80 000 et `--texture 4096` n'apportent rien de visible** : la texture est
 cuite à partir des couleurs portées par les voxels (`BakeTextureFromVoxel`), dont la finesse est
@@ -83,8 +87,9 @@ Une mise à jour de ComfyUI qui change le flux se voit avec `--voir`.
 
 ## Limites
 
-- L'objet sort **penché et tourné comme sur la photo de départ** : c'est à l'import dans le jeu de
-  le redresser (pour Grisou : `Tools/prepare_models.py`).
+- L'objet sort dans une orientation quelconque : **penché et tourné comme sur la photo** avec
+  Pixal3D, **dans le repère propre du modèle** avec TRELLIS.2 (le fusil d'essai est sorti retourné
+  de 180°). C'est à l'import dans le jeu de le redresser (pour Grisou : `Tools/prepare_models.py`).
 - Le générateur d'images voisin tombe après quelques images d'affilée dans sa configuration rapide :
   un lot se fait en boucle, en le relançant (pour Grisou : `Tools/library.py images` ne refait que
   ce qui manque).

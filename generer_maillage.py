@@ -174,7 +174,7 @@ def main():
     lecteur.add_argument("--faces", type=int, default=200000, help="nombre de triangles après simplification")
     lecteur.add_argument("--texture", type=int, default=2048, help="taille des textures, en pixels")
     lecteur.add_argument("--graine", type=int, default=42)
-    lecteur.add_argument("--modele", choices=("pixal3d", "trellis2"), default="pixal3d",
+    lecteur.add_argument("--modele", choices=("trellis2", "pixal3d"), default="trellis2",
                          help="modèle de diffusion : les deux partagent tout le reste du flux")
     lecteur.add_argument("--voir", action="store_true", help="afficher le graphe envoyé, sans le soumettre")
     options = lecteur.parse_args()
