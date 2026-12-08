@@ -75,7 +75,8 @@ La version non quantifiée de TRELLIS.2 (`trellis_2_bf16.safetensors`, même sou
 `telecharger.sh`) a aussi été essayée à la place de l'int8 : elle tient sur la carte (environ 14 Go
 au pic) mais est un tiers plus lente, et donne un autre tirage plutôt qu'un objet plus fin (plus de
 pièces sur la bascule du fusil, avec des trous ; couleurs du bois un peu plus proches de la photo ;
-pontet moins net). Elle ne s'emploie que par `comparaison/variantes.py bf16`.
+pontet moins net). Fichier supprimé après les essais ;
+`comparaison/variantes.py bf16` demande de le retélécharger dans `diffusion_models`.
 Sur six graines du fusil (`variantes.py int8 bf16 --objets fusil --graines ...`), aucune des deux
 versions ne l'emporte : la graine pèse bien plus que la précision, et le bf16 a même plus de taches
 de texture (aplats noirs sur la bascule).
