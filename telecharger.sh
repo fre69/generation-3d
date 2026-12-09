@@ -14,11 +14,11 @@ get() {   # get <url> <fichier de destination>
     curl -L --fail --retry 5 --retry-delay 5 -C - -sS -o "$2" "$1" || echo "ECHEC $2"
 }
 
+# Archive d installation : une fois extraite, elle se range sur E:/Archives/generation-3d (09/12/2026).
 get "https://github.com/Comfy-Org/ComfyUI/releases/download/$COMFY_VERSION/ComfyUI_windows_portable_nvidia.7z" \
     "ComfyUI_windows_portable_nvidia.7z"
 
 for f in diffusion_models/pixal3d_int8_convrot.safetensors \
-         diffusion_models/pixal3d_multiview_int8_convrot.safetensors \
          clip_vision/dino_v3_L_naf_fp32.safetensors \
          vae/trellis_2_shape_vae_bf16.safetensors \
          vae/trellis_2_texture_vae_bf16.safetensors; do

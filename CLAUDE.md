@@ -116,7 +116,8 @@ gabarit `3d_hunyuan3d-v2.1.json` précédé du détourage BiRefNet ; page `compa
 `models/checkpoints/hunyuan_3d_v2.1.safetensors`, tiré du checkpoint officiel de Tencent
 (`hunyuan3d-dit-v2-1/model.fp16.ckpt`, un dictionnaire `model` / `vae` / `conditioner`) remis à plat
 avec ces trois préfixes : c'est ce qu'attend `ImageOnlyCheckpointLoader`. Licence : aucune dans l'UE,
-usage d'essai seulement. Constats sur le fusil et le pal (graine 42), une minute par objet :
+usage d'essai seulement ; le modèle a été retiré après l'essai (corbeille, 09/12/2026) : le refaire de la
+même façon pour un nouvel essai. Constats sur le fusil et le pal (graine 42), une minute par objet :
 - Même verdict que la démo en ligne : silhouette plus fidèle à l'image (crosse droite, pontet à deux
   détentes), surfaces lisses et molles ; TRELLIS.2 garde des arêtes nettes, la clé d'ouverture, le
   relief de l'écorce, quitte à inventer la forme de la crosse.
