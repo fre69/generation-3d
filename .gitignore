@@ -11,3 +11,4 @@ comparaison/*.json
 comparaison/captures/
 
 comparaison/sources/
+__pycache__/

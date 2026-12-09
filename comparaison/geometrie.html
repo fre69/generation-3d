@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Géométrie seule</title>
+<!-- Compare la forme de plusieurs maillages sous un même matériau gris (les sorties de Hunyuan3D n'ont
+     pas de texture). ?fichiers=a.glb,b.glb  [&texture=1 pour garder les matériaux d'origine]
+     Chaque modèle est tourné pour mettre sa plus grande longueur à l'horizontale. -->
+<style>
+  body { margin: 0; background: #16181c; color: #d8dade; font: 14px system-ui, sans-serif; }
+  .vue { width: 100%; height: 300px; display: block; background: #23262c; }
+  .nom { padding: 6px 10px 2px; color: #9aa0a8; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="liste"></div>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const params = new URLSearchParams(location.search);
+const fichiers = (params.get("fichiers") || "").split(",").filter(Boolean);
+const garderTexture = params.get("texture") === "1";
+// DoubleSide : les sorties de VoxelToMesh n'ont pas toutes leurs faces dans le même sens.
+const gris = new THREE.MeshStandardMaterial({ color: 0xb8b8b8, roughness: 0.55, metalness: 0.0, side: THREE.DoubleSide });
+const vues = [];
+
+for (const fichier of fichiers) {
+  const nom = document.createElement("div"); nom.className = "nom"; nom.textContent = fichier;
+  const toile = document.createElement("canvas"); toile.className = "vue";
+  document.getElementById("liste").append(nom, toile);
+  const rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, preserveDrawingBuffer: true });
+  rendu.setPixelRatio(devicePixelRatio);
+  rendu.setSize(toile.clientWidth, toile.clientHeight, false);
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x404048, 1.2));
+  const soleil = new THREE.DirectionalLight(0xffffff, 2.2); soleil.position.set(2, 3, 4); scene.add(soleil);
+  const camera = new THREE.PerspectiveCamera(25, toile.clientWidth / toile.clientHeight, 0.01, 100);
+  const gltf = await new GLTFLoader().loadAsync(fichier);
+  const objet = gltf.scene;
+  objet.traverse(o => {
+    if (!o.isMesh) return;
+    // Les maillages de Hunyuan3D (SaveGLB de ComfyUI) n'ont pas de normales : sans elles, tout est noir.
+    if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+    if (!garderTexture) o.material = gris;
+  });
+  // Plus grande longueur sur X, deuxième sur Y.
+  let boite = new THREE.Box3().setFromObject(objet), taille = boite.getSize(new THREE.Vector3());
+  const axes = [["x", taille.x], ["y", taille.y], ["z", taille.z]].sort((a, b) => b[1] - a[1]).map(a => a[0]);
+  const pivot = new THREE.Group(); pivot.add(objet);
+  if (axes[0] === "y") pivot.rotation.z = Math.PI / 2;
+  if (axes[0] === "z") pivot.rotation.y = Math.PI / 2;
+  scene.add(pivot);
+  boite = new THREE.Box3().setFromObject(pivot); taille = boite.getSize(new THREE.Vector3());
+  pivot.position.sub(boite.getCenter(new THREE.Vector3()));
+  const distance = taille.x / 2 / Math.tan(THREE.MathUtils.degToRad(25 / 2)) / camera.aspect * 1.15;
+  camera.position.set(0, 0, distance);
+  const controle = new OrbitControls(camera, toile);
+  vues.push({ rendu, scene, camera, controle });
+}
+// Toutes les vues tournent ensemble.
+for (const v of vues) v.controle.addEventListener("change", () => {
+  for (const w of vues) if (w !== v) { w.camera.position.copy(v.camera.position); w.camera.quaternion.copy(v.camera.quaternion); }
+});
+(function boucle() { for (const v of vues) v.rendu.render(v.scene, v.camera); requestAnimationFrame(boucle); })();
+window.pret = true;
+</script>
+</body>
+</html>

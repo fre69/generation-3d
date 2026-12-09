@@ -110,6 +110,23 @@ Un « white mesh » de la démo en ligne de Hunyuan3D (40 000 triangles sans tex
 à deux détentes), mais surfaces molles et bosselées ; TRELLIS.2 a des pièces plus nettes, en partie
 inventées. Et sa licence l'exclut de toute façon en Europe.
 
+**Hunyuan3D 2.1 en local, essai du 09/12/2026** (forme seule) : `comparaison/hunyuan21.py`, flux du
+gabarit `3d_hunyuan3d-v2.1.json` précédé du détourage BiRefNet ; page `comparaison/geometrie.html`
+(`?fichiers=a.glb,b.glb`, même matériau gris pour tous, servie par `serveur.py`). Le modèle est
+`models/checkpoints/hunyuan_3d_v2.1.safetensors`, tiré du checkpoint officiel de Tencent
+(`hunyuan3d-dit-v2-1/model.fp16.ckpt`, un dictionnaire `model` / `vae` / `conditioner`) remis à plat
+avec ces trois préfixes : c'est ce qu'attend `ImageOnlyCheckpointLoader`. Licence : aucune dans l'UE,
+usage d'essai seulement. Constats sur le fusil et le pal (graine 42), une minute par objet :
+- Même verdict que la démo en ligne : silhouette plus fidèle à l'image (crosse droite, pontet à deux
+  détentes), surfaces lisses et molles ; TRELLIS.2 garde des arêtes nettes, la clé d'ouverture, le
+  relief de l'écorce, quitte à inventer la forme de la crosse.
+- `octree_resolution` 384 au lieu de 256 : un peu plus net, deux fois plus de faces, 60 % plus lent.
+- **Détourer est indispensable.** Les images du générateur ont un fond blanc cassé et une ombre douce :
+  recadrées sans détourage, le rectangle à peine visible autour de l'objet est sorti en plaque, le
+  fusil en bas-relief dessus (`fusil_hunyuan21_plaque_g42.glb`).
+- Les maillages de `SaveGLB` n'ont pas de normales et pas toutes leurs faces dans le même sens :
+  `geometrie.html` les recalcule et dessine les deux faces.
+
 **Du texte au maillage** : TRELLIS.2 et Pixal3D ne prennent qu'une image. TRELLIS première version
 avait des modèles texte (`microsoft/TRELLIS-text-*`, MIT), plus anciens et moins bons ; le « texte
 vers 3D » de Hunyuan3D, Tripo, Meshy ou Rodin passe en interne par une image (et ce ne sont, dans
@@ -117,7 +134,7 @@ ComfyUI, que des API payantes). La chaîne texte → image (générateur voisin)
 chose, en local, en laissant choisir la meilleure image avant de la mettre en volume.
 
 - **Hunyuan3D 2.0 / 2.1** (Tencent, flux natifs dans ComfyUI) : sa licence *Tencent Hunyuan
-  Community* **exclut l'Union européenne** : inutilisable ici. Hunyuan3D 3.x et Rodin ne sont que
+  Community* **exclut l'Union européenne** : inutilisable ici hors essai (voir plus haut). Hunyuan3D 3.x et Rodin ne sont que
   des API payantes (gabarits `api_*`).
 - **TripoSG** (VAST-AI, MIT) : forme seule, sans texture, et pas de prise en charge native dans
   ComfyUI (nœud tiers).
