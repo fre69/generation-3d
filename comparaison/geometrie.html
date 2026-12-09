@@ -68,6 +68,14 @@ for (const v of vues) v.controle.addEventListener("change", () => {
   for (const w of vues) if (w !== v) { w.camera.position.copy(v.camera.position); w.camera.quaternion.copy(v.camera.quaternion); }
 });
 (function boucle() { for (const v of vues) v.rendu.render(v.scene, v.camera); requestAnimationFrame(boucle); })();
+// Pour placer toutes les caméras d'un coup depuis la console : vue(lacet°, tangage°).
+window.vue = (lacet, tangage = 0) => {
+  for (const v of vues) {
+    const d = v.camera.position.length(), a = THREE.MathUtils.degToRad(lacet), b = THREE.MathUtils.degToRad(tangage);
+    v.camera.position.set(d * Math.sin(a) * Math.cos(b), d * Math.sin(b), d * Math.cos(a) * Math.cos(b));
+    v.controle.target.set(0, 0, 0); v.controle.update();
+  }
+};
 window.pret = true;
 </script>
 </body>

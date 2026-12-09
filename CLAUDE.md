@@ -127,6 +127,32 @@ usage d'essai seulement. Constats sur le fusil et le pal (graine 42), une minute
 - Les maillages de `SaveGLB` n'ont pas de normales et pas toutes leurs faces dans le même sens :
   `geometrie.html` les recalcule et dessine les deux faces.
 
+## Retexturer un maillage : UltraTex (texturage multivue)
+
+**Essai du 09/12/2026, nettement meilleur que la texture de TRELLIS.2.** Gabarit natif de ComfyUI
+`3d_ultratex_texture_3d_model.json` : le maillage est rendu en normales sous six angles, FLUX.2 Klein 9B
+avec les LoRA UltraTex peint ces vues d'après l'image de référence, puis les vues sont reprojetées sur
+les UV du maillage (couleur, puis métal et rugosité, en 4096). Modèles du dépôt `Comfy-Org/UltraTex`,
+environ 12,7 Go dans `models/` (diffusion_models, loras, vae, embeddings). Licence **FLUX
+Non-Commercial** : à inscrire dans `ASSETS.md` de Grisou si un objet texturé ainsi entre dans le jeu.
+
+`comparaison/ultratex.py <maillage.glb> <image.png> <sortie.glb> [--lacet] [--distance] [--sonde]`
+convertit le gabarit (son sous-graphe « Control Settings » remplacé par ses deux valeurs) et remplace
+la caméra de face, cadrée à la souris dans l'interface, par un `CreateCameraInfo` cadré sur le maillage.
+Une quarantaine de secondes par objet.
+
+- **L'image de référence est plaquée sur la première vue** : le maillage doit s'y montrer comme sur
+  la photo. `--sonde` ne dessine que les six vues de normales, sans charger FLUX, pour le vérifier.
+  Le fusil (`Grisou/Tools/models/pret/fusil_chasse.glb`, orienté pour Unreal) demandait `--lacet 270`
+  et d'être retourné de 180° autour de sa longueur (Z) : `RenderMesh` oriente la caméra par sa
+  direction « haut » et **ignore le roulis** de `CreateCameraInfo`. Retourner le maillage (trimesh)
+  garde ses UV.
+- `--distance 2.0` (en diamètres de la sphère englobante, champ de 35°) laisse à l'objet long la même
+  place que sur l'image ; à 1,6 le fusil sortait du cadre.
+- Constats sur le fusil : veinage du bois, gravure et quadrillage lisibles, reflets du métal ; le flanc
+  que la photo ne montre pas est inventé de façon cohérente. Défaut : la bande entre les canons, vue
+  de dessus, sort bleu-noir. La texture de TRELLIS.2, à côté, est floue et sans détail.
+
 **Du texte au maillage** : TRELLIS.2 et Pixal3D ne prennent qu'une image. TRELLIS première version
 avait des modèles texte (`microsoft/TRELLIS-text-*`, MIT), plus anciens et moins bons ; le « texte
 vers 3D » de Hunyuan3D, Tripo, Meshy ou Rodin passe en interne par une image (et ce ne sont, dans

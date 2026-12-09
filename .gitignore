@@ -12,3 +12,6 @@ comparaison/captures/
 
 comparaison/sources/
 __pycache__/
+
+# Essais de retexturage : maillages et textures se refont (comparaison/ultratex.py)
+comparaison/ultratex/
