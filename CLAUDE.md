@@ -4,6 +4,10 @@ Fabrique un objet 3D texturé (fichier GLB) à partir d'une image, en local, sur
 du poste. Sert aux projets de jeu (Grisou) pour ce qui n'existe pas en pack gratuit. Les images
 de départ viennent du générateur d'images voisin (`C:\PROJETS\generation-images`).
 
+Dépôt public GitHub **`fre69/generation-3d`** : scripts, page de comparaison, doc. Ni ComfyUI ni les
+modèles (`.gitignore`) : `telecharger.sh` les retélécharge ; les modèles d'UltraTex et de bruitage se
+reprennent des dépôts Comfy-Org cités plus bas.
+
 ## Ce qui est installé
 
 - **ComfyUI portable** (`ComfyUI_windows_portable/`, hors dépôt) : son propre Python et son propre
