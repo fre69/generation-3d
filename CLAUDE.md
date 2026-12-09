@@ -152,6 +152,10 @@ Une quarantaine de secondes par objet.
 - Constats sur le fusil : veinage du bois, gravure et quadrillage lisibles, reflets du métal ; le flanc
   que la photo ne montre pas est inventé de façon cohérente. Défaut : la bande entre les canons, vue
   de dessus, sort bleu-noir. La texture de TRELLIS.2, à côté, est floue et sans détail.
+- En main dans Grisou (vue à la première personne) : on voit surtout le dessus de l'arme, la face que
+  l'orbite à hauteur (tangage 0) couvre le moins. Le bois y sort lisse, rouge et verni, la gravure des
+  flancs ne se voit presque plus. Pour une arme tenue, essayer une orbite inclinée (tangage de 20 à 30°)
+  ou une vue de dessus en plus.
 
 **Du texte au maillage** : TRELLIS.2 et Pixal3D ne prennent qu'une image. TRELLIS première version
 avait des modèles texte (`microsoft/TRELLIS-text-*`, MIT), plus anciens et moins bons ; le « texte
