@@ -129,7 +129,9 @@ usage d'essai seulement. Constats sur le fusil et le pal (graine 42), une minute
 
 ## Retexturer un maillage : UltraTex (texturage multivue)
 
-**Essai du 09/12/2026, nettement meilleur que la texture de TRELLIS.2.** Gabarit natif de ComfyUI
+**Essai du 09/12/2026, nettement meilleur que la texture de TRELLIS.2 ; retenu dans la chaîne des objets
+de Grisou** (skill `modele3d`, étape 5 bis) : le développeur trouve formes et finitions bien mieux respectées,
+la couleur restant à améliorer. Gabarit natif de ComfyUI
 `3d_ultratex_texture_3d_model.json` : le maillage est rendu en normales sous six angles, FLUX.2 Klein 9B
 avec les LoRA UltraTex peint ces vues d'après l'image de référence, puis les vues sont reprojetées sur
 les UV du maillage (couleur, puis métal et rugosité, en 4096). Modèles du dépôt `Comfy-Org/UltraTex`,
@@ -154,8 +156,13 @@ Une quarantaine de secondes par objet.
   de dessus, sort bleu-noir. La texture de TRELLIS.2, à côté, est floue et sans détail.
 - En main dans Grisou (vue à la première personne) : on voit surtout le dessus de l'arme, la face que
   l'orbite à hauteur (tangage 0) couvre le moins. Le bois y sort lisse, rouge et verni, la gravure des
-  flancs ne se voit presque plus. Pour une arme tenue, essayer une orbite inclinée (tangage de 20 à 30°)
-  ou une vue de dessus en plus.
+  flancs ne se voit presque plus. Ce n'est pas un défaut de couverture : le gabarit a déjà une vue de
+  dessus (UltraTex travaille sur six vues fixes : quatre autour, dessus, dessous, dans cet ordre).
+- Orbite inclinée de 25° (`--inclinaison 25`, toute l'orbite monte, face comprise) : pas mieux. Le bois
+  ne change guère, le métal sort bruni presque noir et la gravure argentée de la bascule disparaît. On
+  reste à plat (`--inclinaison 0`, défaut). Les caméras d'orbite sont bornées à ±89°, et leur lacet ne
+  tourne pas l'image vue de dessus : seuls les pôles de `CreateCameraOrbit` donnent la vue de dessus
+  dans le sens attendu.
 
 **Du texte au maillage** : TRELLIS.2 et Pixal3D ne prennent qu'une image. TRELLIS première version
 avait des modèles texte (`microsoft/TRELLIS-text-*`, MIT), plus anciens et moins bons ; le « texte

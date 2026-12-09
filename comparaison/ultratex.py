@@ -17,6 +17,8 @@ Deux retouches :
   englobante). L'image de référence est plaquée sur cette vue de
   face : elle doit montrer l'objet sous le même angle.
 
+--inclinaison monte toute l'orbite (face comprise) de ce nombre de degrés.
+
 --sonde ne dessine que les six vues de normales (sans charger FLUX), pour choisir --lacet : la première
 vue est la vue de face.
 """
@@ -27,6 +29,7 @@ import os
 import shutil
 import sys
 import time
+import urllib.error
 import uuid
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -72,6 +75,7 @@ def main():
     p.add_argument("--rendu", type=int, default=1024)
     p.add_argument("--texture", type=int, default=4096)
     p.add_argument("--graine", type=int, default=1)
+    p.add_argument("--inclinaison", type=float, default=0.0)
     p.add_argument("--sonde", action="store_true")
     o = p.parse_args()
 
@@ -94,13 +98,16 @@ def main():
     charge = un(graphe, "Load3DAdvanced")
     graphe[charge]["inputs"].update({"model_file": "3d/" + nom, "viewport_state": {}})
 
-    # Caméra de face cadrée sur le maillage, à la place de celle de la vue 3D de l'interface.
+    # Caméra de face cadrée sur le maillage, à la place de celle de la vue 3D de l'interface. --inclinaison la monte
+    # (degrés) : toute l'orbite suit, les vues de dessus et de dessous restent celles du gabarit ; la vue de face
+    # ne regarde alors plus l'objet sous l'angle de l'image de référence.
     composantes = un(graphe, "Get3DComponents")
     graphe["900"] = {"class_type": "CreateCameraInfo", "inputs": {
-        "mode": "orbit", "mode.yaw": o.lacet, "mode.pitch": 0.0, "mode.distance": o.distance,
+        "mode": "orbit", "mode.yaw": o.lacet, "mode.pitch": o.inclinaison, "mode.distance": o.distance,
         "target_x": 0.0, "target_y": 0.0, "target_z": 0.0, "roll": o.roulis, "fov": 35.0, "zoom": 1.0,
         "camera_type": "perspective", "mesh": [composantes, 0]}}
-    graphe[un(graphe, "CreateCameraOrbit")]["inputs"]["camera_info"] = ["900", 0]
+    orbite = un(graphe, "CreateCameraOrbit")
+    graphe[orbite]["inputs"]["camera_info"] = ["900", 0]
 
     prefixe = "ultratex/" + uuid.uuid4().hex[:8]
     if o.sonde:
@@ -120,7 +127,10 @@ def main():
         graphe = elaguer(graphe, sorties)
 
     debut = time.time()
-    reponse = appel("/prompt", {"prompt": graphe, "client_id": uuid.uuid4().hex})
+    try:
+        reponse = appel("/prompt", {"prompt": graphe, "client_id": uuid.uuid4().hex})
+    except urllib.error.HTTPError as erreur:
+        sys.exit("graphe refusé : " + erreur.read().decode("utf-8", "replace")[:3000])
     if reponse.get("node_errors"):
         sys.exit("graphe refusé : " + json.dumps(reponse["node_errors"], ensure_ascii=False)[:3000])
     attendre(reponse["prompt_id"])
