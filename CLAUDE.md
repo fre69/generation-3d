@@ -20,7 +20,7 @@ reprennent des dépôts Comfy-Org cités plus bas.
   `clip_vision`, `vae`, `geometry_estimation`, `background_removal`). Les deux tiennent dans la
   carte de 16 Go grâce à la version int8 (environ 12 Go au pic ; les 24 Go annoncés par Microsoft
   valent pour le code d'origine en bf16).
-- **Stable Audio 3 Small SFX** pour les bruitages (`checkpoints`, `text_encoders`), lui aussi natif.
+- **Stable Audio 3 Medium** pour la musique courte (mélodies d'alerte de Grisou), `checkpoints/stable_audio_3_medium.safetensors` (9,2 Go) et `text_encoders/t5gemma_b_b_ul2.safetensors`, lui aussi natif. Il a remplacé le Small SFX le 12/12/2026 (Small supprimé) ; il fait aussi, pour commencer, les bruits continus de Grisou (moteurs, sifflements, courant d'air : `SOUND_MEDIUM` de `Tools/library.py`), les autres bruitages sont passés à MOSS-SoundEffect, dans `C:\PROJETS\generation-sons`.
 - `telecharger.sh` refait toute l'installation (archive de ComfyUI et modèles) sur un poste vierge.
 
 Règle de sécurité, la même que pour le générateur d'images : **uniquement des modèles
@@ -185,7 +185,7 @@ chose, en local, en laissant choisir la meilleure image avant de la mettre en vo
 - **Pixal3D multivue** (`3d_pixal3d_multi_views`, modèle déjà installé) : plusieurs vues du même objet
   en entrée ; demande des vues cohérentes entre elles, que le générateur d'images ne garantit pas.
 
-## Bruitages
+## Sons (mélodies d'alerte ; les bruitages sont dans `C:\PROJETS\generation-sons`)
 
 `python generer_son.py "<description en anglais>" <sortie.wav> [--duree 4] [--variantes 6] [--graine 1] [--stereo]`
 

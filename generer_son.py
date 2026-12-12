@@ -1,5 +1,9 @@
 """
-Fabrique un bruitage (fichier WAV) à partir d'une description, avec Stable Audio 3 Small SFX dans ComfyUI.
+Fabrique un son (fichier WAV) à partir d'une description, avec Stable Audio 3 Medium dans ComfyUI.
+
+Depuis le 12/12/2026, il ne sert plus qu'aux mélodies d'alerte de Grisou (musique, --stereo) : les bruitages
+se font par MOSS-SoundEffect, dans C:/PROJETS/generation-sons. Le Medium (1,4 milliard de paramètres, musique et
+bruitages) a remplacé le Small SFX (0,46 milliard), retiré à la demande du développeur.
 
     python generer_son.py "<description en anglais>" <sortie.wav> [--duree 4] [--graine 1] [--variantes 1] [--stereo]
 
@@ -10,7 +14,8 @@ se juge à l'oreille, autant en tirer plusieurs d'un coup. Le son est ramené en
 un moteur de jeu ne peut placer dans l'espace qu'un son mono. Le silence de début et de fin est coupé.
 
 Le graphe est écrit ici à la main (sept nœuds), d'après le flux « Stable Audio 3 Medium » livré avec
-ComfyUI, dont le petit modèle SFX reprend les réglages : huit pas, sans guidage.
+ComfyUI (même encodeur de texte t5gemma) : huit pas, sans guidage, échantillonneur lcm. Le gabarit officiel
+réécrit en plus la description par un petit modèle de langage (Qwen) : pas ici, nos descriptions sont déjà écrites.
 """
 import argparse
 import array
@@ -27,7 +32,7 @@ import wave
 SERVEUR = "http://127.0.0.1:8188"
 ICI = os.path.dirname(os.path.abspath(__file__))
 SORTIES = os.path.join(ICI, "ComfyUI_windows_portable", "ComfyUI", "output")
-MODELE = "stable_audio_3_small_sfx.safetensors"
+MODELE = "stable_audio_3_medium.safetensors"
 ENCODEUR = "t5gemma_b_b_ul2.safetensors"
 
 
