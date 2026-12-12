@@ -221,3 +221,7 @@ Une mise à jour de ComfyUI qui change le flux se voit avec `--voir`.
 - Pas de squelette ni d'animation.
 - Licence des modèles : à relever avant tout usage commercial ; chaque projet tient son registre
   (pour Grisou : `ASSETS.md`).
+
+## Sorties gardées
+
+`ComfyUI/output` ne sert que de passage : chaque script ramasse ce qu'il vient d'y produire (préfixe propre) et le copie ailleurs. Il se vide après une copie vérifiée sur le NAS ; la dernière, faite le 12/12/2026 (4 Go : maillages, sorties d'UltraTex, sons), est dans `W:\SAVE\Projets\generation-3d\ComfyUI_output`, les essais de générateurs de `comparaison/` dans `W:\SAVE\Projets\generation-3d\comparaison`. Un modèle écrasé s'y retrouve (le casque de spéléo de Grisou a été restauré ainsi le 11/12/2026, depuis `output/ultratex/`).
