@@ -224,8 +224,8 @@ graphe d'après le gabarit « image_flux2_klein_image_edit_9b_base » : l'image 
 référence, la consigne dit quoi changer et quoi garder. 20 pas et guidage 5 par défaut ; `--rapide` ajoute la LoRA de
 distillation (4 pas, guidage 1). Usage pour Grisou : repeindre des mannequins posés dans une capture du jeu en gens
 d'une époque, avant de l'animer par `generer_video.py`. **Demande l'encodeur de texte de Klein**
-(`text_encoders/qwen_3_8b_fp8mixed.safetensors`, 8,7 Go, `Comfy-Org/flux2-klein-9B`), absent au 18/12/2026 : UltraTex
-s'en passe (prompt vide précalculé dans `embeddings/`). Licence FLUX Non-Commercial. Graphe vérifié contre les sources
+(`text_encoders/qwen_3_8b_fp8mixed.safetensors`, 8,7 Go, `Comfy-Org/flux2-klein-9B`, installé le 18/12/2026, dans
+`telecharger.sh`) : UltraTex s'en passe (prompt vide précalculé dans `embeddings/`). Licence FLUX Non-Commercial. Graphe vérifié contre les sources
 de ComfyUI 0.47, pas encore calculé.
 
 ## Sons (mélodies d'alerte ; les bruitages sont dans `C:\PROJETS\generation-sons`)

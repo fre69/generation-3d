@@ -54,6 +54,11 @@ if [ -d ComfyUI_windows_portable/ComfyUI/custom_nodes ] && [ ! -d ComfyUI_window
     ComfyUI_windows_portable/python_embeded/python.exe -m pip install -q "gguf>=0.13.0"
 fi
 
+# Retouche d'image (retoucher_image.py) : encodeur de texte Qwen3 8B de FLUX.2 Klein. Le reste (modèle int8, VAE, LoRA de
+# distillation) est celui d'UltraTex, repris des dépôts Comfy-Org cités dans CLAUDE.md.
+get "$HF/Comfy-Org/flux2-klein-9B/resolve/main/split_files/text_encoders/qwen_3_8b_fp8mixed.safetensors" \
+    "modeles/text_encoders/qwen_3_8b_fp8mixed.safetensors"
+
 # Bruitages : Stable Audio 3 Small SFX et son encodeur de texte (generer_son.py).
 get "$HF/Comfy-Org/stable-audio-3/resolve/main/checkpoints/stable_audio_3_small_sfx.safetensors" \
     "modeles/checkpoints/stable_audio_3_small_sfx.safetensors"
