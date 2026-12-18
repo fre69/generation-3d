@@ -21,6 +21,16 @@ reprennent des dépôts Comfy-Org cités plus bas.
   carte de 16 Go grâce à la version int8 (environ 12 Go au pic ; les 24 Go annoncés par Microsoft
   valent pour le code d'origine en bf16).
 - **Stable Audio 3 Medium** pour la musique courte (mélodies d'alerte de Grisou), `checkpoints/stable_audio_3_medium.safetensors` (9,2 Go) et `text_encoders/t5gemma_b_b_ul2.safetensors`, lui aussi natif. Il a remplacé le Small SFX le 12/12/2026 (Small supprimé) ; il fait aussi, pour commencer, les bruits continus de Grisou (moteurs, sifflements, courant d'air : `SOUND_MEDIUM` de `Tools/library.py`), les autres bruitages sont passés à MOSS-SoundEffect, dans `C:\PROJETS\generation-sons`.
+- **Wan 2.2 I2V A14B** (Wan-AI, licence Apache 2.0) pour la vidéo, installé le 18/12/2026 : d'une image et d'un
+  texte vers un clip de quelques secondes (pour Grisou : une fausse archive filmée de 1956, à partir de captures
+  du jeu). Version GGUF Q5_K_M de QuantStack, deux fichiers de 10,8 Go dans `unet/` (`HighNoise` pose la
+  composition et le mouvement, `LowNoise` affine ; un seul sur la carte à la fois), encodeur
+  `text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors` et `vae/wan_2.1_vae.safetensors` (Comfy-Org). Choisi
+  plutôt que les 14B du catalogue d'Unsloth Studio, qui n'y existent qu'en texte vers vidéo et en FP8 ou bf16
+  (40 à 69 Go) : trop lourds pour 16 Go de carte et 32 Go de mémoire vive. Le GGUF se lit par le **nœud tiers**
+  `custom_nodes/ComfyUI-GGUF` (city96, Apache 2.0, nœud « Unet Loader (GGUF) »), relu avant installation
+  (aucun appel réseau, aucun lancement de programme) et figé au commit `6ea2651`, avec le paquet Python `gguf`.
+  Lent : à faire tourner la nuit, ComfyUI seul sur la machine (éditeur Unreal et autres générateurs fermés).
 - `telecharger.sh` refait toute l'installation (archive de ComfyUI et modèles) sur un poste vierge.
 
 Règle de sécurité, la même que pour le générateur d'images : **uniquement des modèles
