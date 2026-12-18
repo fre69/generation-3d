@@ -216,6 +216,18 @@ fichier dans l'en-tête du script). `--voir` affiche le graphe et le compare à 
   hors chargeurs GGUF, qui n'apparaissent qu'après un redémarrage de ComfyUI. Durée par clip et tenue de la mémoire
   vive à mesurer sur le premier clip, avant de lancer une nuit.
 
+## Retouche d'image (FLUX.2 Klein 9B)
+
+`python retoucher_image.py <image> <sortie.png> --consigne "<consigne en anglais>" [--graine 1] [--variantes N] [--rapide]`
+(`--voir` comme pour la vidéo). Même modèle qu'UltraTex (`flux-2-klein-base-9b_int8_convrot`, VAE `ultratex_flux2_vae_fp32`),
+graphe d'après le gabarit « image_flux2_klein_image_edit_9b_base » : l'image source (environ 1 mégapixel) est donnée en
+référence, la consigne dit quoi changer et quoi garder. 20 pas et guidage 5 par défaut ; `--rapide` ajoute la LoRA de
+distillation (4 pas, guidage 1). Usage pour Grisou : repeindre des mannequins posés dans une capture du jeu en gens
+d'une époque, avant de l'animer par `generer_video.py`. **Demande l'encodeur de texte de Klein**
+(`text_encoders/qwen_3_8b_fp8mixed.safetensors`, 8,7 Go, `Comfy-Org/flux2-klein-9B`), absent au 18/12/2026 : UltraTex
+s'en passe (prompt vide précalculé dans `embeddings/`). Licence FLUX Non-Commercial. Graphe vérifié contre les sources
+de ComfyUI 0.47, pas encore calculé.
+
 ## Sons (mélodies d'alerte ; les bruitages sont dans `C:\PROJETS\generation-sons`)
 
 `python generer_son.py "<description en anglais>" <sortie.wav> [--duree 4] [--variantes 6] [--graine 1] [--stereo]`
