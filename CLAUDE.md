@@ -1,4 +1,4 @@
-# Générateur de maillages 3D et de bruitages
+# Générateur de maillages 3D, de bruitages et de vidéos
 
 Fabrique un objet 3D texturé (fichier GLB) à partir d'une image, en local, sur la carte graphique
 du poste. Sert aux projets de jeu (Grisou) pour ce qui n'existe pas en pack gratuit. Les images
@@ -194,6 +194,27 @@ chose, en local, en laissant choisir la meilleure image avant de la mettre en vo
   TRELLIS.2.
 - **Pixal3D multivue** (`3d_pixal3d_multi_views`, modèle déjà installé) : plusieurs vues du même objet
   en entrée ; demande des vues cohérentes entre elles, que le générateur d'images ne garantit pas.
+
+## Vidéo (Wan 2.2 I2V A14B)
+
+`python generer_video.py <image> <sortie.mp4> --prompt "<description en anglais>" [--graine 1] [--variantes N]`
+pour un clip, `python generer_video.py --file <plan.json> [--dossier <sorties>]` pour une file de nuit (format du
+fichier dans l'en-tête du script). `--voir` affiche le graphe et le compare à ce que publie le serveur
+(`/object_info`) sans rien soumettre ni charger : utilisable même quand la carte est prise.
+
+- **ComfyUI seul sur la machine** : éditeur Unreal, générateur d'images et Unsloth Studio fermés. Les deux experts
+  passent l'un après l'autre sur la carte, l'encodeur et l'expert en attente restent en mémoire vive.
+- **Réglage complet de Wan** : 20 pas, guidage 3,5, décalage 8, relais à 10 pas, 16 images par seconde. Le gabarit
+  officiel de ComfyUI passe par une LoRA d'accélération à 4 pas (lightx2v) : non installée, plus rapide mais moins
+  fidèle ; à essayer si la nuit ne suffit pas.
+- `--images` vaut 4n + 1 (81 = 5 s) ; largeur et hauteur multiples de 16. L'image de départ est recadrée au centre à
+  ce format.
+- **Une file se relance telle quelle** : un clip déjà fait est sauté, un raté est noté et la suite continue ; perte du
+  serveur = file arrêtée. Durées de calcul et erreurs dans `journal.txt`, à côté des vidéos. ComfyUI/output ne garde
+  rien : la vidéo est déplacée vers sa sortie.
+- **Pas encore essayé en calcul** (18/12/2026 : carte prise par un autre travail) : graphe vérifié contre le serveur
+  hors chargeurs GGUF, qui n'apparaissent qu'après un redémarrage de ComfyUI. Durée par clip et tenue de la mémoire
+  vive à mesurer sur le premier clip, avant de lancer une nuit.
 
 ## Sons (mélodies d'alerte ; les bruitages sont dans `C:\PROJETS\generation-sons`)
 
