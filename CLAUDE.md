@@ -212,9 +212,13 @@ fichier dans l'en-tête du script). `--voir` affiche le graphe et le compare à 
 - **Une file se relance telle quelle** : un clip déjà fait est sauté, un raté est noté et la suite continue ; perte du
   serveur = file arrêtée. Durées de calcul et erreurs dans `journal.txt`, à côté des vidéos. ComfyUI/output ne garde
   rien : la vidéo est déplacée vers sa sortie.
-- **Pas encore essayé en calcul** (18/12/2026 : carte prise par un autre travail) : graphe vérifié contre le serveur
-  hors chargeurs GGUF, qui n'apparaissent qu'après un redémarrage de ComfyUI. Durée par clip et tenue de la mémoire
-  vive à mesurer sur le premier clip, avant de lancer une nuit.
+- **Mesuré sur le premier clip** (19/12/2026, 640 × 480, 81 images, 20 pas, ComfyUI seul sur la carte) : **18 minutes**
+  par clip, 52 s par pas, autant pour chaque expert. L'expert Q5 ne tient pas entier dans la carte (8,7 Go chargés,
+  1,7 Go laissés en mémoire vive) ; ce débordement ne coûte presque rien, le temps part dans le calcul lui-même (le Q4
+  ne ferait guère gagner). Mémoire vive : environ 9 Go libres sur 32 pendant chaque expert, mais **presque plus rien
+  (moins de 300 Mo) pendant deux à trois minutes au relais d'un expert à l'autre**, les deux étant alors en mémoire :
+  rien d'autre de lourd ne doit tourner pendant une file (éditeur, compilation, navigateur chargé). Pour aller plus
+  vite : des clips plus courts (49 images) ou la LoRA lightx2v à 4 pas, pas la quantification.
 
 ## Retouche d'image (FLUX.2 Klein 9B)
 
@@ -225,8 +229,7 @@ référence, la consigne dit quoi changer et quoi garder. 20 pas et guidage 5 pa
 distillation (4 pas, guidage 1). Usage pour Grisou : repeindre des mannequins posés dans une capture du jeu en gens
 d'une époque, avant de l'animer par `generer_video.py`. **Demande l'encodeur de texte de Klein**
 (`text_encoders/qwen_3_8b_fp8mixed.safetensors`, 8,7 Go, `Comfy-Org/flux2-klein-9B`, installé le 18/12/2026, dans
-`telecharger.sh`) : UltraTex s'en passe (prompt vide précalculé dans `embeddings/`). Licence FLUX Non-Commercial. Graphe vérifié contre les sources
-de ComfyUI 0.47, pas encore calculé.
+`telecharger.sh`) : UltraTex s'en passe (prompt vide précalculé dans `embeddings/`). Licence FLUX Non-Commercial. Une retouche prend environ 65 s (20 pas, 1 mégapixel).
 
 ## Sons (mélodies d'alerte ; les bruitages sont dans `C:\PROJETS\generation-sons`)
 
