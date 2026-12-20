@@ -216,7 +216,7 @@ fichier dans l'en-tête du script). `--voir` affiche le graphe et le compare à 
   par clip, 52 s par pas, autant pour chaque expert. L'expert Q5 ne tient pas entier dans la carte (8,7 Go chargés,
   1,7 Go laissés en mémoire vive) ; ce débordement ne coûte presque rien, le temps part dans le calcul lui-même (le Q4
   ne ferait guère gagner). Mémoire vive : environ 9 Go libres sur 32 pendant chaque expert, mais **presque plus rien
-  (moins de 300 Mo) pendant deux à trois minutes au relais d'un expert à l'autre**, les deux étant alors en mémoire :
+  (moins de 300 Mo, 120 Mo au plus bas sur une file de 18 clips le 20/12/2026, sans raté, 17,6 à 18,1 min par clip) pendant deux à trois minutes au relais d'un expert à l'autre**, les deux étant alors en mémoire :
   rien d'autre de lourd ne doit tourner pendant une file (éditeur, compilation, navigateur chargé). Pour aller plus
   vite : des clips plus courts (49 images) ou la LoRA lightx2v à 4 pas, pas la quantification.
 
