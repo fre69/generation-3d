@@ -68,7 +68,9 @@ def appel(chemin, donnees=None, delai=60):
         requete.data = json.dumps(donnees).encode("utf-8")
         requete.add_header("Content-Type", "application/json")
     with urllib.request.urlopen(requete, timeout=delai) as reponse:
-        return json.loads(reponse.read().decode("utf-8"))
+        texte = reponse.read().decode("utf-8")
+    # /free répond 200 sans corps : pas de JSON à lire (plantait en fin de file, 20/12/2026).
+    return json.loads(texte) if texte.strip() else None
 
 
 def envoyer_image(chemin):
